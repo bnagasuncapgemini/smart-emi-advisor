@@ -1,0 +1,33 @@
+{
+  "spec_version": "0.2",
+  "name": "SmartEMI Advisor",
+  "description": "Open Agentic Website (MVP Spec 0.2) delivering automated loan intake, amortization computation, and 40% income risk advisory.",
+  "version": "0.2.0",
+  "front_man": "intake_coordinator",
+  "definition_url": "./emi_advisor.network.json",
+  "peer_policy": {
+    "allow_external_callers": true,
+    "rate_limit_per_minute": 60,
+    "cors_allowed_origins": ["*"]
+  },
+  "default_router": {
+    "type": "byok",
+    "protocol": "openai_compatible",
+    "description": "Bring Your Own Key (BYOK) router delegating queries to an OpenAI-compatible completion endpoint.",
+    "storage_keys": {
+      "base_url": "oaw_base_url",
+      "model": "oaw_model",
+      "api_key": "oaw_api_key"
+    },
+    "defaults": {
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-4o-mini"
+    }
+  },
+  "capabilities": [
+    "loan_intake_coordination",
+    "amortization_calculation",
+    "40_percent_dti_risk_check",
+    "handoff_protocol_execution"
+  ]
+}
