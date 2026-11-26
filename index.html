@@ -1,0 +1,1614 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartEMI Advisor â€” Open Agentic Website (MVP Spec 0.2)</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #131b2e;
+      --bg-card-subtle: #1a243b;
+      --border-color: #23304c;
+      --border-hover: #3b82f6;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --indigo: #6366f1;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-spec {
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--bg-card-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background-color: var(--border-color);
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #2563eb 100%);
+      border: 1px solid #3b82f6;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.45);
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .status-pill-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .status-pill-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-green { background-color: var(--emerald); box-shadow: 0 0 6px var(--emerald); }
+    .dot-blue { background-color: var(--accent); box-shadow: 0 0 6px var(--accent); }
+    .dot-amber { background-color: var(--amber); box-shadow: 0 0 6px var(--amber); }
+
+    /* Main Grid Layout */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      pointer-events: none;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-control.has-prefix {
+      padding-left: 2rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .chip {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--border-color);
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    /* Agent Protocol Visualizer */
+    .pipeline-container {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .pipeline-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .agent-flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      position: relative;
+    }
+
+    .agent-node {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .agent-node.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .agent-node.success {
+      border-color: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+
+    .agent-node-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .agent-node-role {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .flow-arrow {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Results section */
+    .results-area {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.9rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 0.2rem;
+      font-family: var(--font-mono);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Risk Banner */
+    .risk-banner {
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      border: 1px solid;
+    }
+
+    .risk-banner.safe {
+      background: var(--emerald-bg);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+    }
+
+    .risk-banner.danger {
+      background: var(--rose-bg);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: #fecdd3;
+    }
+
+    .risk-badge {
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .risk-badge.safe {
+      background: var(--emerald);
+      color: #064e3b;
+    }
+
+    .risk-badge.danger {
+      background: var(--rose);
+      color: #881337;
+    }
+
+    .risk-info h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+
+    .risk-info p {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: var(--text-main);
+      opacity: 0.9;
+    }
+
+    /* DTI Progress Bar */
+    .dti-gauge-wrap {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .dti-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .gauge-track {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.5s ease-out;
+    }
+
+    .gauge-threshold-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 40%;
+      width: 2px;
+      background: #f43f5e;
+      z-index: 2;
+    }
+
+    .gauge-threshold-label {
+      font-size: 0.7rem;
+      color: var(--rose);
+      text-align: right;
+      margin-top: 0.3rem;
+      font-family: var(--font-mono);
+    }
+
+    /* Advisory Box */
+    .advisory-box {
+      background: var(--bg-card-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+
+    .advisory-box h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .advisory-content {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* Protocol Trace / Inspector */
+    .trace-section {
+      margin-top: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .trace-header {
+      background: var(--bg-card-subtle);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+
+    .trace-header-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .trace-body {
+      padding: 1rem;
+      display: none;
+    }
+
+    .trace-body.open {
+      display: block;
+    }
+
+    .trace-step {
+      border-left: 2px solid var(--border-color);
+      padding-left: 1rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .trace-step::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .trace-step-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #93c5fd;
+      font-family: var(--font-mono);
+      margin-bottom: 0.35rem;
+    }
+
+    .code-block {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      max-height: 240px;
+    }
+
+    /* Dialog / Modal */
+    dialog {
+      margin: auto;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 520px;
+      width: 90%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .btn-close:hover {
+      color: var(--text-main);
+    }
+
+    .security-callout {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.75rem;
+      color: #93c5fd;
+      margin-bottom: 1rem;
+      line-height: 1.4;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+      opacity: 0.6;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Application Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">â‚¹</div>
+      <div>
+        <div class="brand-title">SmartEMI Advisor</div>
+        <div class="brand-subtitle">
+          <span>Open Agentic Website Runtime</span>
+          <span class="badge-spec">OAW Spec 0.2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn" id="btn-inspect-manifest" onclick="App.toggleManifestModal()">
+        <span>ðŸ“œ Manifest &amp; Spec</span>
+      </button>
+      <button type="button" class="btn" id="btn-open-settings" onclick="App.openSettings()">
+        <span>âš™ï¸ BYOK Router Config</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- OAW Runtime Status Bar -->
+  <section class="status-bar" aria-label="Runtime Status">
+    <div class="status-pill">
+      <span class="status-pill-label">Spec &amp; Manifest</span>
+      <span class="status-pill-value" id="status-spec">
+        <span class="dot dot-green"></span> MVP 0.2 Loaded
+      </span>
+    </div>
+    <div class="status-pill">
+      <span class="status-pill-label">Front-Man Agent</span>
+      <span class="status-pill-value" id="status-frontman">
+        <span class="dot dot-blue"></span> intake_coordinator
+      </span>
+    </div>
+    <div class="status-pill">
+      <span class="status-pill-label">Specialist Agent</span>
+      <span class="status-pill-value" id="status-specialist">
+        <span class="dot dot-blue"></span> emi_calculator_agent
+      </span>
+    </div>
+    <div class="status-pill">
+      <span class="status-pill-label">Router Mode</span>
+      <span class="status-pill-value" id="status-router">
+        <span class="dot dot-amber"></span> BYOK / Local Engine
+      </span>
+    </div>
+  </section>
+
+  <!-- Main Work Area -->
+  <main class="layout-grid">
+    <!-- Left Column: Borrower Loan Form -->
+    <section class="panel" aria-labelledby="form-heading">
+      <div class="panel-header">
+        <h2 id="form-heading" class="panel-title">ðŸ“ Loan Inquiry Intake</h2>
+        <span class="badge-spec">intake_coordinator</span>
+      </div>
+
+      <!-- Quick Preset Buttons -->
+      <div class="form-group">
+        <label>Quick Test Scenarios (1-Click Presets):</label>
+        <div class="preset-chips">
+          <button type="button" class="chip" onclick="App.loadPreset('safe')">ðŸŸ¢ Safe Loan (DTI ~25%)</button>
+          <button type="button" class="chip" onclick="App.loadPreset('high_risk')">ðŸ”´ High Risk (>40% DTI)</button>
+          <button type="button" class="chip" onclick="App.loadPreset('borderline')">ðŸŸ¡ Borderline (~39% DTI)</button>
+        </div>
+      </div>
+
+      <form id="loan-form" onsubmit="App.handleLoanSubmit(event)">
+        <div class="form-group">
+          <label for="input-principal">Loan Principal Amount (â‚¹ / $)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">â‚¹</span>
+            <input type="number" id="input-principal" class="form-control has-prefix" required min="1000" step="1000" value="1000000" />
+          </div>
+          <p class="form-hint">Total borrowed amount</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="input-rate">Annual Interest Rate (%)</label>
+            <input type="number" id="input-rate" class="form-control" required min="0.1" max="100" step="0.1" value="9.5" />
+            <p class="form-hint">Annual reducing rate</p>
+          </div>
+          <div class="form-group">
+            <label for="input-tenure">Tenure (Months)</label>
+            <input type="number" id="input-tenure" class="form-control" required min="1" max="360" step="1" value="60" />
+            <p class="form-hint">e.g. 60 = 5 years</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-income">Borrower Net Monthly Income (â‚¹ / $)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">â‚¹</span>
+            <input type="number" id="input-income" class="form-control has-prefix" required min="1000" step="1000" value="85000" />
+          </div>
+          <p class="form-hint">Net take-home monthly salary / profit</p>
+        </div>
+
+        <div class="form-group">
+          <label for="input-existing-emi">Existing Monthly Debt / EMIs (â‚¹ / $)</label>
+          <div class="input-wrapper">
+            <span class="input-prefix">â‚¹</span>
+            <input type="number" id="input-existing-emi" class="form-control has-prefix" required min="0" step="500" value="12000" />
+          </div>
+          <p class="form-hint">Current active monthly loan obligations</p>
+        </div>
+
+        <div class="form-group">
+          <label for="input-query">Optional Purpose / Context Notes</label>
+          <textarea id="input-query" class="form-control" rows="2" placeholder="e.g. Applying for a pre-owned car loan or home renovation."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-submit" style="width: 100%; justify-content: center; padding: 0.75rem;">
+          <span id="btn-submit-text">ðŸš€ Run Multi-Agent Loan Assessment</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Right Column: Multi-Agent Handoff & Advisory Results -->
+    <section class="panel" aria-labelledby="results-heading">
+      <div class="panel-header">
+        <h2 id="results-heading" class="panel-title">ðŸ¤– Multi-Agent Execution &amp; Analysis</h2>
+        <span class="badge-spec" id="network-status-tag">Handoff: Sequential</span>
+      </div>
+
+      <!-- Agent Flow Diagram / Pipeline -->
+      <div class="pipeline-container">
+        <div class="pipeline-title">
+          <span>OAW 0.2 Agent Handoff Protocol</span>
+          <span id="handoff-step-counter">Idle</span>
+        </div>
+        <div class="agent-flow">
+          <div class="agent-node" id="node-intake-1">
+            <div class="agent-node-title">intake_coordinator</div>
+            <div class="agent-node-role">1. Ingest &amp; Validate</div>
+          </div>
+          <div class="flow-arrow">âž”</div>
+          <div class="agent-node" id="node-calc">
+            <div class="agent-node-title">emi_calculator_agent</div>
+            <div class="agent-node-role">2. Math &amp; 40% Risk Check</div>
+          </div>
+          <div class="flow-arrow">âž”</div>
+          <div class="agent-node" id="node-intake-2">
+            <div class="agent-node-title">intake_coordinator</div>
+            <div class="agent-node-role">3. Synthesize Advice</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Display Container -->
+      <div id="results-container">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-state-icon">ðŸ“Š</div>
+          <h3>Awaiting Loan Submission</h3>
+          <p>Submit your loan details or select a preset to trigger the sequential handoff between <code>intake_coordinator</code> and <code>emi_calculator_agent</code>.</p>
+        </div>
+
+        <!-- Rendered Results (hidden by default) -->
+        <div id="results-content" class="results-area" style="display: none;">
+          <!-- 40% Risk Status Banner -->
+          <div id="risk-banner" class="risk-banner safe">
+            <span id="risk-badge" class="risk-badge safe">SAFE</span>
+            <div class="risk-info">
+              <h4 id="risk-title">Income Risk Assessment</h4>
+              <p id="risk-desc">Detailed assessment will appear here.</p>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Calculated Monthly EMI</div>
+              <div class="kpi-value" id="kpi-emi" style="color: #60a5fa;">â‚¹0</div>
+              <div class="kpi-sub">Formula: P Â· r Â· (1+r)â¿ / ((1+r)â¿ - 1)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Debt-To-Income (DTI / FOIR)</div>
+              <div class="kpi-value" id="kpi-dti">0.0%</div>
+              <div class="kpi-sub" id="kpi-dti-sub">Threshold: 40.0% max</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Interest Payable</div>
+              <div class="kpi-value" id="kpi-interest">â‚¹0</div>
+              <div class="kpi-sub" id="kpi-interest-ratio">Interest vs Principal</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Loan Repayment</div>
+              <div class="kpi-value" id="kpi-total">â‚¹0</div>
+              <div class="kpi-sub" id="kpi-tenure-sub">Over 60 months</div>
+            </div>
+          </div>
+
+          <!-- DTI Risk Meter -->
+          <div class="dti-gauge-wrap">
+            <div class="dti-labels">
+              <span><strong>Total Monthly Debt Burden:</strong> <span id="gauge-monthly-debt">â‚¹0</span> / <span id="gauge-monthly-income">â‚¹0</span></span>
+              <span id="gauge-percent-text"><strong>0.0%</strong></span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-threshold-marker" title="40% High Risk Threshold"></div>
+              <div class="gauge-fill" id="gauge-fill" style="width: 0%; background-color: var(--emerald);"></div>
+            </div>
+            <div class="gauge-threshold-label">â–² 40.0% Prudential Debt Ceiling</div>
+          </div>
+
+          <!-- Intake Coordinator Synthesized Advice -->
+          <div class="advisory-box">
+            <h4>
+              <span>ðŸ’¬ Front-Man Advisory Recommendation</span>
+              <span class="badge-spec">intake_coordinator</span>
+            </h4>
+            <div class="advisory-content" id="advisory-text">Generating advice...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Handoff Protocol Packet Inspector -->
+  <section class="trace-section" aria-label="Agent Message Trace">
+    <div class="trace-header" onclick="App.toggleTrace()">
+      <div class="trace-header-title">
+        <span>ðŸ” Multi-Agent Handoff Event Log (Allowed Fields Enforced)</span>
+      </div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);" id="trace-toggle-indicator">
+        Click to expand / collapse â–¼
+      </div>
+    </div>
+    <div class="trace-body open" id="trace-body">
+      <div id="trace-logs">
+        <p style="color: var(--text-muted); font-size: 0.8rem;">No events executed yet. Submit a query to inspect agent handoffs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings Dialog (BYOK Storage in localStorage) -->
+  <dialog id="settings-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">âš™ï¸ BYOK Router Configuration</h3>
+      <button type="button" class="btn-close" onclick="App.closeSettings()" aria-label="Close modal">âœ•</button>
+    </div>
+
+    <div class="security-callout">
+      <strong>ðŸ”’ Strict Client-Side Privacy:</strong> All settings (<code>oaw_base_url</code>, <code>oaw_model</code>, <code>oaw_api_key</code>) are stored exclusively in your browser's <code>localStorage</code>. No telemetry, third-party backend, or proxy is involved.
+    </div>
+
+    <form id="settings-form" onsubmit="App.saveSettings(event)">
+      <div class="form-group">
+        <label for="cfg-base-url">Base URL (<code>oaw_base_url</code>)</label>
+        <input type="url" id="cfg-base-url" class="form-control" placeholder="https://api.openai.com/v1" />
+        <p class="form-hint">OpenAI-compatible chat completion endpoint</p>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-model">Model Name (<code>oaw_model</code>)</label>
+        <input type="text" id="cfg-model" class="form-control" placeholder="gpt-4o-mini" />
+        <p class="form-hint">e.g. gpt-4o-mini, gpt-4o, claude-3-5-sonnet, or local llama-3</p>
+      </div>
+
+      <div class="form-group">
+        <label for="cfg-api-key">API Key (<code>oaw_api_key</code>)</label>
+        <div class="input-wrapper">
+          <input type="password" id="cfg-api-key" class="form-control" placeholder="sk-..." />
+        </div>
+        <p class="form-hint">Stored strictly in localStorage. Leave blank to run high-precision built-in deterministic simulation.</p>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+        <button type="button" class="btn btn-sm" onclick="App.clearSettings()" style="color: var(--rose);">
+          ðŸ—‘ï¸ Clear Key
+        </button>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="button" class="btn" onclick="App.closeSettings()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Manifest & Network Spec Inspector Dialog -->
+  <dialog id="manifest-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">ðŸ“œ Open Agentic Website (MVP Spec 0.2) Manifest</h3>
+      <button type="button" class="btn-close" onclick="App.closeManifestModal()" aria-label="Close modal">âœ•</button>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <h4 style="font-size: 0.85rem; color: #93c5fd; margin-bottom: 0.35rem;">agent-manifest.json (Root Declaration)</h4>
+      <pre class="code-block" id="spec-manifest-display">Loading...</pre>
+    </div>
+    <div>
+      <h4 style="font-size: 0.85rem; color: #93c5fd; margin-bottom: 0.35rem;">emi_advisor.network.json (Agent Definitions &amp; Allowed Fields)</h4>
+      <pre class="code-block" id="spec-network-display">Loading...</pre>
+    </div>
+    <div style="margin-top: 1rem; text-align: right;">
+      <button type="button" class="btn" onclick="App.closeManifestModal()">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Application Logic & OAW 0.2 Runtime Engine -->
+  <script>
+    const App = (() => {
+      // Storage keys required by spec
+      const STORAGE_KEYS = {
+        BASE_URL: 'oaw_base_url',
+        MODEL: 'oaw_model',
+        API_KEY: 'oaw_api_key'
+      };
+
+      // In-memory cache of spec definitions
+      let manifestData = null;
+      let networkData = null;
+
+      // Embedded fallback spec (guarantees functionality even under file:// protocol without HTTP server)
+      const EMBEDDED_MANIFEST = {
+        "spec_version": "0.2",
+        "name": "SmartEMI Advisor",
+        "description": "Open Agentic Website (MVP Spec 0.2) delivering automated loan intake, amortization computation, and 40% income risk advisory.",
+        "version": "0.2.0",
+        "front_man": "intake_coordinator",
+        "definition_url": "./emi_advisor.network.json",
+        "peer_policy": {
+          "allow_external_callers": true,
+          "rate_limit_per_minute": 60,
+          "cors_allowed_origins": ["*"]
+        },
+        "default_router": {
+          "type": "byok",
+          "protocol": "openai_compatible",
+          "description": "Bring Your Own Key (BYOK) router delegating queries to an OpenAI-compatible completion endpoint.",
+          "storage_keys": {
+            "base_url": "oaw_base_url",
+            "model": "oaw_model",
+            "api_key": "oaw_api_key"
+          },
+          "defaults": {
+            "base_url": "https://api.openai.com/v1",
+            "model": "gpt-4o-mini"
+          }
+        },
+        "capabilities": [
+          "loan_intake_coordination",
+          "amortization_calculation",
+          "40_percent_dti_risk_check",
+          "handoff_protocol_execution"
+        ]
+      };
+
+      const EMBEDDED_NETWORK = {
+        "spec_version": "0.2",
+        "network_id": "smartemi_advisor_network",
+        "name": "SmartEMI Advisory Network",
+        "front_man": "intake_coordinator",
+        "agents": {
+          "intake_coordinator": {
+            "id": "intake_coordinator",
+            "name": "Intake & Advisory Coordinator",
+            "role": "front_man",
+            "delegates_to": ["emi_calculator_agent"],
+            "allowed_fields": [
+              "query",
+              "applicant_name",
+              "principal",
+              "annual_interest_rate",
+              "tenure_months",
+              "monthly_income",
+              "existing_emi",
+              "loan_purpose",
+              "calculation_result",
+              "risk_assessment",
+              "advisor_recommendation"
+            ]
+          },
+          "emi_calculator_agent": {
+            "id": "emi_calculator_agent",
+            "name": "EMI & Risk Calculation Engine",
+            "role": "specialist",
+            "allowed_fields": [
+              "principal",
+              "annual_interest_rate",
+              "tenure_months",
+              "monthly_income",
+              "existing_emi",
+              "monthly_emi",
+              "total_interest",
+              "total_payment",
+              "total_monthly_obligations",
+              "dti_ratio_percent",
+              "exceeds_40_percent_risk",
+              "risk_level",
+              "max_safe_emi",
+              "status"
+            ],
+            "risk_threshold": 40.0
+          }
+        }
+      };
+
+      // Initialization on DOM load
+      async function init() {
+        await loadSpecs();
+        updateRouterStatusBadge();
+        logTrace("System", "OAW 0.2 Runtime initialized. Front-man 'intake_coordinator' ready.");
+      }
+
+      // Fetch agent-manifest.json and emi_advisor.network.json
+      async function loadSpecs() {
+        try {
+          const manifestRes = await fetch('./agent-manifest.json');
+          if (!manifestRes.ok) throw new Error(`HTTP ${manifestRes.status}`);
+          manifestData = await manifestRes.json();
+
+          const defUrl = manifestData.definition_url || './emi_advisor.network.json';
+          const networkRes = await fetch(defUrl);
+          if (!networkRes.ok) throw new Error(`HTTP ${networkRes.status}`);
+          networkData = await networkRes.json();
+          document.getElementById('status-spec').innerHTML = '<span class="dot dot-green"></span> MVP 0.2 Fetched';
+        } catch (err) {
+          console.warn("Could not fetch external manifest (likely running via local file:// protocol). Falling back to embedded spec.", err);
+          manifestData = EMBEDDED_MANIFEST;
+          networkData = EMBEDDED_NETWORK;
+          document.getElementById('status-spec').innerHTML = '<span class="dot dot-amber"></span> MVP 0.2 (Local Active)';
+        }
+
+        // Render in dialog inspector
+        document.getElementById('spec-manifest-display').textContent = JSON.stringify(manifestData, null, 2);
+        document.getElementById('spec-network-display').textContent = JSON.stringify(networkData, null, 2);
+
+        if (manifestData.front_man) {
+          document.getElementById('status-frontman').innerHTML = `<span class="dot dot-blue"></span> ${manifestData.front_man}`;
+        }
+      }
+
+      // Filter payload strictly to agent's allowed_fields
+      function filterAllowedFields(agentId, data) {
+        const agent = networkData?.agents?.[agentId];
+        if (!agent || !agent.allowed_fields) return { ...data };
+        const allowed = new Set(agent.allowed_fields);
+        const filtered = {};
+        for (const [key, value] of Object.entries(data)) {
+          if (allowed.has(key)) {
+            filtered[key] = value;
+          }
+        }
+        return filtered;
+      }
+
+      // Presets for quick evaluation
+      function loadPreset(type) {
+        const principalEl = document.getElementById('input-principal');
+        const rateEl = document.getElementById('input-rate');
+        const tenureEl = document.getElementById('input-tenure');
+        const incomeEl = document.getElementById('input-income');
+        const existingEmiEl = document.getElementById('input-existing-emi');
+        const queryEl = document.getElementById('input-query');
+
+        if (type === 'safe') {
+          principalEl.value = 500000;
+          rateEl.value = 8.5;
+          tenureEl.value = 48;
+          incomeEl.value = 75000;
+          existingEmiEl.value = 5000;
+          queryEl.value = "Purchasing a certified hatchback. Seeking low risk and fast repayment.";
+        } else if (type === 'high_risk') {
+          principalEl.value = 3500000;
+          rateEl.value = 11.5;
+          tenureEl.value = 60;
+          incomeEl.value = 90000;
+          existingEmiEl.value = 22000;
+          queryEl.value = "Funding major business inventory expansion and commercial vehicle purchase.";
+        } else if (type === 'borderline') {
+          principalEl.value = 1400000;
+          rateEl.value = 9.2;
+          tenureEl.value = 60;
+          incomeEl.value = 80000;
+          existingEmiEl.value = 2000;
+          queryEl.value = "Home interior remodeling and solar panel installation.";
+        }
+      }
+
+      // Form Submission & Multi-Agent Sequential Handoff
+      async function handleLoanSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit');
+        const btnText = document.getElementById('btn-submit-text');
+        btn.disabled = true;
+        btnText.innerHTML = '<span class="loading-spinner"></span> Executing Sequential Handoff...';
+
+        // Reset Pipeline UI
+        setNodeState('node-intake-1', 'active');
+        setNodeState('node-calc', '');
+        setNodeState('node-intake-2', '');
+        document.getElementById('handoff-step-counter').textContent = 'Step 1 / 3';
+
+        // 1. INTAKE COORDINATOR: Ingest and Validate
+        const rawInput = {
+          principal: parseFloat(document.getElementById('input-principal').value),
+          annual_interest_rate: parseFloat(document.getElementById('input-rate').value),
+          tenure_months: parseInt(document.getElementById('input-tenure').value, 10),
+          monthly_income: parseFloat(document.getElementById('input-income').value),
+          existing_emi: parseFloat(document.getElementById('input-existing-emi').value) || 0,
+          query: document.getElementById('input-query').value.trim()
+        };
+
+        const intakePayload = filterAllowedFields('intake_coordinator', rawInput);
+        logTrace(
+          'user âž” intake_coordinator',
+          'Ingested borrower application and validated allowed fields.',
+          intakePayload
+        );
+
+        await sleep(350);
+
+        // 2. HANDOFF: intake_coordinator âž” emi_calculator_agent
+        setNodeState('node-intake-1', 'success');
+        setNodeState('node-calc', 'active');
+        document.getElementById('handoff-step-counter').textContent = 'Step 2 / 3 (Delegated)';
+
+        const mathInputs = filterAllowedFields('emi_calculator_agent', intakePayload);
+        logTrace(
+          'intake_coordinator âž” emi_calculator_agent',
+          'Delegating loan amortization math and 40% income risk verification.',
+          mathInputs
+        );
+
+        await sleep(400);
+
+        // 3. EMI CALCULATOR AGENT EXECUTION
+        const mathResult = computeAmortizationAndRisk(mathInputs);
+        const filteredCalcResult = filterAllowedFields('emi_calculator_agent', mathResult);
+
+        logTrace(
+          'emi_calculator_agent âž” intake_coordinator',
+          `Completed computation: EMI=â‚¹${filteredCalcResult.monthly_emi.toLocaleString()}, DTI=${filteredCalcResult.dti_ratio_percent}%, 40% Risk=${filteredCalcResult.risk_level}`,
+          filteredCalcResult
+        );
+
+        await sleep(350);
+
+        // 4. INTAKE COORDINATOR SYNTHESIS: Generate final advice
+        setNodeState('node-calc', 'success');
+        setNodeState('node-intake-2', 'active');
+        document.getElementById('handoff-step-counter').textContent = 'Step 3 / 3 (Synthesizing)';
+
+        const advisory = await synthesizeAdvisory(intakePayload, filteredCalcResult);
+
+        const finalHandoff = filterAllowedFields('intake_coordinator', {
+          ...intakePayload,
+          calculation_result: filteredCalcResult,
+          risk_assessment: filteredCalcResult.risk_level,
+          advisor_recommendation: advisory
+        });
+
+        logTrace(
+          'intake_coordinator âž” user',
+          'Delivered synthesized financial advisory recommendation to user.',
+          finalHandoff
+        );
+
+        setNodeState('node-intake-2', 'success');
+        document.getElementById('handoff-step-counter').textContent = 'Completed';
+
+        // 5. Render Results in UI
+        renderResults(filteredCalcResult, advisory);
+
+        btn.disabled = false;
+        btnText.textContent = 'ðŸš€ Run Multi-Agent Loan Assessment';
+      }
+
+      // Mathematical Calculation & 40% Income Risk Check
+      function computeAmortizationAndRisk({ principal, annual_interest_rate, tenure_months, monthly_income, existing_emi }) {
+        const P = principal;
+        const annualRate = annual_interest_rate;
+        const n = tenure_months;
+        const income = monthly_income;
+        const existing = existing_emi || 0;
+
+        let monthlyEmi = 0;
+        const r = annualRate / (12 * 100); // monthly interest rate
+
+        if (r > 0) {
+          const factor = Math.pow(1 + r, n);
+          monthlyEmi = (P * r * factor) / (factor - 1);
+        } else {
+          monthlyEmi = P / n;
+        }
+
+        const roundedEmi = Math.round(monthlyEmi);
+        const totalPayment = Math.round(roundedEmi * n);
+        const totalInterest = Math.round(totalPayment - P);
+        const totalMonthlyObligations = Math.round(roundedEmi + existing);
+        const dtiRatio = (totalMonthlyObligations / income) * 100;
+        const roundedDti = parseFloat(dtiRatio.toFixed(1));
+
+        // 40% income risk check
+        const exceeds40Percent = roundedDti > 40.0;
+        const riskLevel = exceeds40Percent ? 'HIGH_RISK' : 'SAFE';
+
+        // Max Safe EMI: What EMI keeps total debt obligations under 40% of income?
+        const maxPermittedTotalDebt = income * 0.40;
+        const maxSafeEmi = Math.max(0, Math.round(maxPermittedTotalDebt - existing));
+
+        return {
+          principal: P,
+          annual_interest_rate: annualRate,
+          tenure_months: n,
+          monthly_income: income,
+          existing_emi: existing,
+          monthly_emi: roundedEmi,
+          total_interest: totalInterest,
+          total_payment: totalPayment,
+          total_monthly_obligations: totalMonthlyObligations,
+          dti_ratio_percent: roundedDti,
+          exceeds_40_percent_risk: exceeds40Percent,
+          risk_level: riskLevel,
+          max_safe_emi: maxSafeEmi,
+          status: 'SUCCESS'
+        };
+      }
+
+      // Synthesize Advisory (BYOK LLM or Deterministic Intelligent Engine)
+      async function synthesizeAdvisory(intakeData, calcData) {
+        const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+        const baseUrl = localStorage.getItem(STORAGE_KEYS.BASE_URL) || 'https://api.openai.com/v1';
+        const model = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gpt-4o-mini';
+
+        // If BYOK API key is available, call the user's configured OpenAI-compatible endpoint
+        if (apiKey && apiKey.trim() !== '') {
+          try {
+            const systemPrompt = networkData?.agents?.intake_coordinator?.system_prompt ||
+              "You are the Intake Coordinator for the SmartEMI Advisor network. Deliver clear, empathetic, financially sound loan advice.";
+
+            const userPrompt = `A borrower submitted the following loan application:
+- Principal: â‚¹${calcData.principal.toLocaleString()}
+- Annual Rate: ${calcData.annual_interest_rate}%
+- Tenure: ${calcData.tenure_months} months
+- Net Monthly Income: â‚¹${calcData.monthly_income.toLocaleString()}
+- Existing Monthly EMIs: â‚¹${calcData.existing_emi.toLocaleString()}
+- Borrower Purpose: ${intakeData.query || "Not specified"}
+
+The emi_calculator_agent produced these metrics:
+- Monthly EMI: â‚¹${calcData.monthly_emi.toLocaleString()}
+- Total Interest: â‚¹${calcData.total_interest.toLocaleString()}
+- Total Repayment: â‚¹${calcData.total_payment.toLocaleString()}
+- Total Monthly Debt Obligations: â‚¹${calcData.total_monthly_obligations.toLocaleString()}
+- Debt-To-Income (DTI / FOIR): ${calcData.dti_ratio_percent}%
+- 40% Income Risk Check: ${calcData.risk_level} (Exceeds 40%: ${calcData.exceeds_40_percent_risk})
+- Max Safe EMI (to stay within 40%): â‚¹${calcData.max_safe_emi.toLocaleString()}
+
+Please provide a concise, structured 3-part advisory:
+1. Verdict: High Risk vs Affordable.
+2. Financial Impact Breakdown (interest burden & monthly cashflow cushion).
+3. Strategic Optimization Advice (e.g. extending tenure, increasing down payment, or restructuring existing debt).`;
+
+            const res = await fetch(`${baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+              },
+              body: JSON.stringify({
+                model: model,
+                messages: [
+                  { role: 'system', content: systemPrompt },
+                  { role: 'user', content: userPrompt }
+                ],
+                temperature: 0.3
+              })
+            });
+
+            if (res.ok) {
+              const json = await res.json();
+              const responseText = json?.choices?.[0]?.message?.content;
+              if (responseText) return responseText;
+            } else {
+              console.warn("BYOK endpoint call failed, falling back to local deterministic advisor:", res.status);
+            }
+          } catch (err) {
+            console.warn("BYOK fetch error, falling back to local deterministic advisor:", err);
+          }
+        }
+
+        // Built-in Deterministic Advisory Engine (Spec-compliant)
+        return generateDeterministicAdvice(calcData, intakeData);
+      }
+
+      function generateDeterministicAdvice(calc, intake) {
+        const { monthly_emi, total_interest, dti_ratio_percent, exceeds_40_percent_risk, max_safe_emi, tenure_months, monthly_income } = calc;
+
+        if (exceeds_40_percent_risk) {
+          const excessDti = (dti_ratio_percent - 40.0).toFixed(1);
+          const safePrincipalEstimate = Math.round(calc.principal * (max_safe_emi / monthly_emi));
+          return `âš ï¸ PRUDENTIAL ALERT: High Risk Debt Burden Detected
+
+â€¢ Risk Status: HIGH RISK (DTI: ${dti_ratio_percent}% vs 40.0% Prudential Cap)
+  Your total monthly debt obligations (New EMI â‚¹${monthly_emi.toLocaleString()} + Existing â‚¹${calc.existing_emi.toLocaleString()} = â‚¹${calc.total_monthly_obligations.toLocaleString()}) consume ${dti_ratio_percent}% of your take-home income. This exceeds the recommended 40% ceiling by ${excessDti}%, leaving inadequate cash reserves for unplanned emergencies.
+
+â€¢ Cashflow & Interest Impact:
+  You will pay â‚¹${total_interest.toLocaleString()} in interest over ${tenure_months} months. Lenders may reject this loan or charge punitive subprime risk premiums due to excessive FOIR/DTI.
+
+â€¢ Recommended Remediation Strategy:
+  1. Down Payment: Increase your down-payment to cap your new EMI at â‚¹${max_safe_emi.toLocaleString()} (recommended maximum loan principal: â‚¹${safePrincipalEstimate.toLocaleString()}).
+  2. Tenure Extension: Increasing tenure from ${tenure_months} months to ${Math.min(360, tenure_months + 24)} months will lower monthly installments into safe territory.
+  3. Prepay Existing Debt: Clearing your current â‚¹${calc.existing_emi.toLocaleString()} obligations prior to applying will restore borrowing headroom.`;
+        } else {
+          const headroom = (40.0 - dti_ratio_percent).toFixed(1);
+          const remainingIncome = monthly_income - calc.total_monthly_obligations;
+          return `âœ… APPROVAL FAVORABLE: Prudent & Well-Balanced Debt Profile
+
+â€¢ Risk Status: SAFE & AFFORDABLE (DTI: ${dti_ratio_percent}% of Net Income)
+  Your combined monthly obligations of â‚¹${calc.total_monthly_obligations.toLocaleString()} remain comfortably below the 40% risk ceiling, preserving a healthy ${headroom}% buffer.
+
+â€¢ Financial Resilience:
+  After servicing all debt commitments, you retain â‚¹${remainingIncome.toLocaleString()}/month in unencumbered income to sustain household expenditures, savings, and retirement investments.
+
+â€¢ Advisory Recommendations:
+  1. Automated Repayments: Set up auto-debit on the day immediately following your salary deposit to protect credit scores.
+  2. Prepayment Strategy: Consider making an annual prepayment of 5-10% of the principal; this can cut your â‚¹${total_interest.toLocaleString()} interest liability by up to 25%.`;
+        }
+      }
+
+      // Render Results into UI elements
+      function renderResults(calc, advisory) {
+        document.getElementById('empty-state').style.display = 'none';
+        document.getElementById('results-content').style.display = 'flex';
+
+        // KPI values
+        document.getElementById('kpi-emi').textContent = `â‚¹${calc.monthly_emi.toLocaleString()}`;
+        document.getElementById('kpi-dti').textContent = `${calc.dti_ratio_percent}%`;
+        document.getElementById('kpi-interest').textContent = `â‚¹${calc.total_interest.toLocaleString()}`;
+        document.getElementById('kpi-total').textContent = `â‚¹${calc.total_payment.toLocaleString()}`;
+        document.getElementById('kpi-tenure-sub').textContent = `Over ${calc.tenure_months} months`;
+
+        const ratio = ((calc.total_interest / calc.principal) * 100).toFixed(0);
+        document.getElementById('kpi-interest-ratio').textContent = `${ratio}% of principal amount`;
+
+        // Risk Banner
+        const banner = document.getElementById('risk-banner');
+        const badge = document.getElementById('risk-badge');
+        const title = document.getElementById('risk-title');
+        const desc = document.getElementById('risk-desc');
+
+        if (calc.exceeds_40_percent_risk) {
+          banner.className = 'risk-banner danger';
+          badge.className = 'risk-badge danger';
+          badge.textContent = 'HIGH RISK';
+          title.textContent = `Caution: Debt Burden Exceeds 40% Threshold (${calc.dti_ratio_percent}%)`;
+          desc.textContent = `Monthly debt commitments (â‚¹${calc.total_monthly_obligations.toLocaleString()}) surpass 40% of net income (â‚¹${calc.monthly_income.toLocaleString()}). Loan approval risk is high.`;
+          document.getElementById('kpi-dti').style.color = 'var(--rose)';
+        } else {
+          banner.className = 'risk-banner safe';
+          badge.className = 'risk-badge safe';
+          badge.textContent = 'SAFE / AFFORDABLE';
+          title.textContent = `Within Safe Borrowing Limits (${calc.dti_ratio_percent}% DTI)`;
+          desc.textContent = `Combined debt commitments (â‚¹${calc.total_monthly_obligations.toLocaleString()}) are well under the 40% threshold. Strong financial buffer retained.`;
+          document.getElementById('kpi-dti').style.color = 'var(--emerald)';
+        }
+
+        // DTI Gauge
+        document.getElementById('gauge-monthly-debt').textContent = `â‚¹${calc.total_monthly_obligations.toLocaleString()}`;
+        document.getElementById('gauge-monthly-income').textContent = `â‚¹${calc.monthly_income.toLocaleString()}`;
+        document.getElementById('gauge-percent-text').innerHTML = `<strong>${calc.dti_ratio_percent}%</strong> (Cap: 40.0%)`;
+
+        const fillEl = document.getElementById('gauge-fill');
+        const fillWidth = Math.min(100, (calc.dti_ratio_percent / 80) * 100);
+        fillEl.style.width = `${fillWidth}%`;
+        fillEl.style.backgroundColor = calc.exceeds_40_percent_risk ? 'var(--rose)' : 'var(--emerald)';
+
+        // Advisory box
+        document.getElementById('advisory-text').textContent = advisory;
+      }
+
+      // UI Helpers
+      function setNodeState(nodeId, state) {
+        const el = document.getElementById(nodeId);
+        if (!el) return;
+        el.className = `agent-node ${state}`;
+      }
+
+      function logTrace(handoffStep, message, payload) {
+        const container = document.getElementById('trace-logs');
+        const stepDiv = document.createElement('div');
+        stepDiv.className = 'trace-step';
+
+        const timestamp = new Date().toLocaleTimeString();
+        let payloadHtml = '';
+        if (payload) {
+          payloadHtml = `<pre class="code-block" style="margin-top: 0.35rem;">${escapeHtml(JSON.stringify(payload, null, 2))}</pre>`;
+        }
+
+        stepDiv.innerHTML = `
+          <div class="trace-step-title">[${timestamp}] ${escapeHtml(handoffStep)}</div>
+          <div style="font-size: 0.8rem; color: #cbd5e1;">${escapeHtml(message)}</div>
+          ${payloadHtml}
+        `;
+
+        if (container.querySelector('p')) {
+          container.innerHTML = '';
+        }
+        container.appendChild(stepDiv);
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function toggleTrace() {
+        const body = document.getElementById('trace-body');
+        const indicator = document.getElementById('trace-toggle-indicator');
+        body.classList.toggle('open');
+        indicator.textContent = body.classList.contains('open') ? 'Click to collapse â–²' : 'Click to expand â–¼';
+      }
+
+      // BYOK Settings Modal & LocalStorage Management
+      function openSettings() {
+        document.getElementById('cfg-base-url').value = localStorage.getItem(STORAGE_KEYS.BASE_URL) || 'https://api.openai.com/v1';
+        document.getElementById('cfg-model').value = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gpt-4o-mini';
+        document.getElementById('cfg-api-key').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+        document.getElementById('settings-dialog').showModal();
+      }
+
+      function closeSettings() {
+        document.getElementById('settings-dialog').close();
+      }
+
+      function saveSettings(e) {
+        e.preventDefault();
+        const baseUrl = document.getElementById('cfg-base-url').value.trim() || 'https://api.openai.com/v1';
+        const model = document.getElementById('cfg-model').value.trim() || 'gpt-4o-mini';
+        const apiKey = document.getElementById('cfg-api-key').value.trim();
+
+        // Stored strictly in localStorage
+        localStorage.setItem(STORAGE_KEYS.BASE_URL, baseUrl);
+        localStorage.setItem(STORAGE_KEYS.MODEL, model);
+        if (apiKey) {
+          localStorage.setItem(STORAGE_KEYS.API_KEY, apiKey);
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        }
+
+        updateRouterStatusBadge();
+        closeSettings();
+        logTrace("Settings Updated", "BYOK router credentials saved strictly to localStorage.");
+      }
+
+      function clearSettings() {
+        localStorage.removeItem(STORAGE_KEYS.BASE_URL);
+        localStorage.removeItem(STORAGE_KEYS.MODEL);
+        localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        document.getElementById('cfg-base-url').value = 'https://api.openai.com/v1';
+        document.getElementById('cfg-model').value = 'gpt-4o-mini';
+        document.getElementById('cfg-api-key').value = '';
+        updateRouterStatusBadge();
+        closeSettings();
+        logTrace("Settings Reset", "Cleared BYOK keys from localStorage.");
+      }
+
+      function updateRouterStatusBadge() {
+        const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+        const model = localStorage.getItem(STORAGE_KEYS.MODEL) || 'gpt-4o-mini';
+        const badge = document.getElementById('status-router');
+
+        if (apiKey) {
+          badge.innerHTML = `<span class="dot dot-green"></span> BYOK: ${model}`;
+        } else {
+          badge.innerHTML = `<span class="dot dot-amber"></span> Deterministic Engine (No Key)`;
+        }
+      }
+
+      // Manifest Modal
+      function toggleManifestModal() {
+        document.getElementById('manifest-dialog').showModal();
+      }
+
+      function closeManifestModal() {
+        document.getElementById('manifest-dialog').close();
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      return {
+        init,
+        loadPreset,
+        handleLoanSubmit,
+        openSettings,
+        closeSettings,
+        saveSettings,
+        clearSettings,
+        toggleTrace,
+        toggleManifestModal,
+        closeManifestModal
+      };
+    })();
+
+    // Auto-initialize on page load
+    window.addEventListener('DOMContentLoaded', App.init);
+  </script>
+</body>
+</html>
