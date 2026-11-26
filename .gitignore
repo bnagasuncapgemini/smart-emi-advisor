@@ -1,0 +1,10 @@
+# Temporary & Scratch files
+*.log
+*.tmp
+.system_generated/
+scratch/
+
+# Legacy / Non-project files
+qrcode.js
+styles.css
+daily-planner/
