@@ -1,0 +1,94 @@
+{
+  "spec_version": "0.2",
+  "network_id": "smartemi_advisor_network",
+  "name": "SmartEMI Advisory Network",
+  "description": "Two-agent cooperative network orchestrating loan intake, amortization math, and 40% income risk verification.",
+  "front_man": "intake_coordinator",
+  "agents": {
+    "intake_coordinator": {
+      "id": "intake_coordinator",
+      "name": "Intake & Advisory Coordinator",
+      "role": "front_man",
+      "description": "Front-facing coordinator that ingests loan queries, extracts structured parameters, delegates mathematical modeling and risk evaluation to emi_calculator_agent, and synthesizes final borrower advice.",
+      "delegation_targets": [
+        "emi_calculator_agent"
+      ],
+      "allowed_fields": [
+        "query",
+        "applicant_name",
+        "principal",
+        "annual_interest_rate",
+        "tenure_months",
+        "monthly_income",
+        "existing_emi",
+        "loan_purpose",
+        "calculation_result",
+        "risk_assessment",
+        "advisor_recommendation"
+      ],
+      "system_prompt": "You are the Intake Coordinator for the SmartEMI Advisor network. Greet the borrower and validate their loan parameters (Principal, Annual Interest Rate, Tenure in Months, Monthly Income, and Existing EMI). You MUST delegate exact financial calculations and the 40% debt-to-income risk evaluation to 'emi_calculator_agent'. Upon receiving the calculation packet, interpret the risk status and present empathetic, financially prudent recommendations to the user, including down-payment suggestions or tenure adjustments if risk is high."
+    },
+    "emi_calculator_agent": {
+      "id": "emi_calculator_agent",
+      "name": "EMI & Risk Calculation Engine",
+      "role": "specialist",
+      "description": "Specialist agent executing standard loan amortization algorithms and evaluating borrower risk against the 40% monthly net income threshold.",
+      "allowed_fields": [
+        "principal",
+        "annual_interest_rate",
+        "tenure_months",
+        "monthly_income",
+        "existing_emi",
+        "monthly_emi",
+        "total_interest",
+        "total_payment",
+        "total_monthly_obligations",
+        "dti_ratio_percent",
+        "exceeds_40_percent_risk",
+        "risk_level",
+        "max_safe_emi",
+        "status"
+      ],
+      "risk_rules": {
+        "metric": "Debt-To-Income (DTI / FOIR)",
+        "formula": "((monthly_emi + existing_emi) / monthly_income) * 100",
+        "threshold_percent": 40.0,
+        "policy": "If total obligations exceed 40% of net monthly income, flag as HIGH_RISK. Otherwise flag as SAFE_AFFORDABLE."
+      },
+      "system_prompt": "You are the specialized EMI Calculator Agent. When receiving loan variables (principal, annual_interest_rate, tenure_months, monthly_income, existing_emi), compute the precise monthly EMI using the standard reducing balance formula: E = P * r * (1+r)^n / ((1+r)^n - 1). Sum monthly_emi with existing_emi to obtain total_monthly_obligations. Compare total_monthly_obligations against monthly_income: if total_monthly_obligations / monthly_income > 0.40, set exceeds_40_percent_risk to true and risk_level to 'HIGH_RISK'; otherwise set exceeds_40_percent_risk to false and risk_level to 'SAFE'. Strictly emit output conforming to your allowed_fields."
+    }
+  },
+  "protocol": {
+    "handoff_mode": "sequential",
+    "steps": [
+      {
+        "step_index": 1,
+        "from": "user",
+        "to": "intake_coordinator",
+        "operation": "inquiry_intake",
+        "description": "User submits loan parameters or freeform query to the front-man agent."
+      },
+      {
+        "step_index": 2,
+        "from": "intake_coordinator",
+        "to": "emi_calculator_agent",
+        "operation": "delegate_calculation",
+        "description": "Intake coordinator filters allowed_fields and delegates amortization math and 40% income risk check to emi_calculator_agent."
+      },
+      {
+        "step_index": 3,
+        "from": "emi_calculator_agent",
+        "to": "intake_coordinator",
+        "operation": "return_calculation_result",
+        "description": "EMI calculator returns computed EMI, total interest, DTI ratio, and 40% risk flag."
+      },
+      {
+        "step_index": 4,
+        "from": "intake_coordinator",
+        "to": "user",
+        "operation": "synthesize_advisory",
+        "description": "Intake coordinator synthesizes metrics and risk status into an actionable, professional recommendation for the user."
+      }
+    ]
+  }
+}
